@@ -21,10 +21,10 @@ import tempfile
 from datetime import date
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.path.insert(0, r"C:\RPO-SAI\SYS\PLA\WIN\FRA\FAI\ORG\RPO-NZT\OPS\RPO-agt")
+sys.path.insert(0, r"C:\RPO-SAI\SYS\PLA\WIN\FRA\FAI\ORG\OPS\AGT\RPO-AGT")
 try:
     from dotenv import load_dotenv
-    load_dotenv(dotenv_path=r"C:\RPO-SAI\SYS\PLA\WIN\FRA\FAI\ORG\RPO-NZT\OPS\RPO-agt\.env")
+    load_dotenv(dotenv_path=r"C:\RPO-SAI\SYS\PLA\WIN\FRA\FAI\ORG\OPS\AGT\RPO-AGT\.env")
 except Exception:
     pass
 
