@@ -1,5 +1,5 @@
 r"""
-api-pdf-rpt.py — X40-TSK-001. Marketing PDF RPT for the x402 Knowledge Base API.
+api-pdf-rpt.py — Marketing PDF RPT for one BUS (the Marketing RPT TSK of ACA, ICS, ITE, NCS, PEI, X40).
 
 Renders a local .md (positioning copy) to one PDF in %TEMP%\Marketing and, with --ticket-id,
 attaches it to that DOL ticket and deletes the local copy. Publishes nothing.
@@ -7,8 +7,8 @@ Markdown handled: # / ## / ### headings, - or * bullets, paragraphs, **bold**.
 Self-verifies, prints one RESULT: line. Exit 0 ok / 2 bad args / 3 no key / 5 write or attach failed.
 
 Usage:
-    python api-pdf-rpt.py --title "x402 KB API" --content-file positioning.md
-    python api-pdf-rpt.py --title "x402 KB API" --content-file positioning.md --ticket-id 725
+    python api-pdf-rpt.py --unit X40 --title "x402 KB API" --content-file positioning.md
+    python api-pdf-rpt.py --unit ICS --title "ICS-SIP" --content-file positioning.md --ticket-id 725
 
 Credentials from the shared agents .env (DOLIBARR_API_KEY), needed only with --ticket-id.
 """
@@ -34,6 +34,7 @@ from reportlab.lib.units import mm
 from reportlab.platypus import ListFlowable, ListItem, Paragraph, SimpleDocTemplate, Spacer
 
 SHARED_MARKETING = os.path.join(tempfile.gettempdir(), "Marketing")
+UNITS = ("ACA", "ICS", "ITE", "NCS", "PEI", "X40")
 
 
 def fail(msg, code=1):
@@ -46,7 +47,7 @@ def inline(text):
     return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
 
 
-def md_to_flowables(md, title):
+def md_to_flowables(md, title, unit):
     st = getSampleStyleSheet()
     heads = {1: st["Heading1"], 2: st["Heading2"], 3: st["Heading3"]}
     out = [Paragraph(inline(title), st["Title"])]
@@ -80,12 +81,13 @@ def md_to_flowables(md, title):
             para.append(s)
     flush()
     out.append(Spacer(1, 6 * mm))
-    out.append(Paragraph(f"NZRT Network · X40 · {date.today()}", st["Italic"]))
+    out.append(Paragraph(f"NZRT Network · {unit} · {date.today()}", st["Italic"]))
     return out
 
 
 def main():
-    ap = argparse.ArgumentParser(description="x402 KB API marketing PDF (X40-TSK-001)")
+    ap = argparse.ArgumentParser(description="Marketing PDF RPT for one BUS")
+    ap.add_argument("--unit", required=True, type=str.upper, choices=UNITS, help="BUS printed in the PDF")
     ap.add_argument("--title", required=True)
     ap.add_argument("--content-file", required=True, help="local .md with the positioning copy")
     ap.add_argument("--ticket-id", type=int, help="DOL ticket id to attach the PDF to")
@@ -104,13 +106,13 @@ def main():
         if not key:
             fail("DOLIBARR_API_KEY not set (shared .env)", 3)
 
-    slug = re.sub(r"[^a-z0-9]+", "-", args.title.lower()).strip("-") or "x40"
-    out = os.path.join(SHARED_MARKETING, f"api-{slug}-{date.today()}.pdf")
+    slug = re.sub(r"[^a-z0-9]+", "-", args.title.lower()).strip("-") or "rpt"
+    out = os.path.join(SHARED_MARKETING, f"{args.unit.lower()}-{slug}-{date.today()}.pdf")
     os.makedirs(SHARED_MARKETING, exist_ok=True)
     doc = SimpleDocTemplate(out, pagesize=A4, title=args.title, author="NZRT Network",
                             leftMargin=20 * mm, rightMargin=20 * mm, topMargin=20 * mm, bottomMargin=20 * mm)
     try:
-        doc.build(md_to_flowables(md, args.title))
+        doc.build(md_to_flowables(md, args.title, args.unit))
     except Exception as e:
         fail(f"PDF build failed: {e}", 5)
 
@@ -127,7 +129,7 @@ def main():
         os.remove(out)
         where = f"file={os.path.basename(out)} ticket={args.ticket_id}"
 
-    print(f"RESULT: API marketing PDF saved pages={doc.page} {where}")
+    print(f"RESULT: {args.unit} marketing PDF saved pages={doc.page} {where}")
 
 
 if __name__ == "__main__":
