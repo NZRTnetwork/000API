@@ -1,5 +1,5 @@
 r"""
-api-pdf-rpt.py — Marketing PDF RPT for one BUS (the Marketing RPT TSK of ACA, ICS, ITE, NCS, PEI, X40).
+api-pdf-rpt.py — X40-TSK-001 Marketing PDF RPT for one BUS.
 
 Renders a local .md (positioning copy) to one PDF in %TEMP%\Marketing and, with --ticket-id,
 attaches it to that DOL ticket and deletes the local copy. Publishes nothing.
